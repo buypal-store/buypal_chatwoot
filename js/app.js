@@ -873,7 +873,7 @@ function mandarPedido(payload) {
       return 'pregunta';
     }
     if (res.ok && r.ok) {
-      alert('✅ ' + (r.mensaje || 'Pedido subido correctamente'));
+      alert('✅ ' + (r.mensaje || 'Pedido subido correctamente')); if (window.Seguimiento) Seguimiento.mostrar(payload, r);   // 28/11/2026: cierre con link de seguimiento
       cerrarPedidoFinal();
       vaciarCarrito();
     } else {
