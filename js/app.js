@@ -212,8 +212,35 @@ function pintarTotalesResumen(subtotalActual, totalProductos) {
   if (el("resumenTotalConEnvio")) el("resumenTotalConEnvio").textContent = formatPEN(totalProductos + envio);
 }
 
+// Navidad Security (Wendy 14/12/2026): regalos automáticos por monto de compra (sin envío), hasta agotar stock del Sheet.
+// Las escalas se suman: desde S/ 300 chocolate de taza; desde S/ 500 además panetón pequeño (+ sorteo de canasta
+// navideña 22-23/12, que se le dice al cliente). La memoria de regalo de cada cámara sigue igual. Se ponen y se quitan solos.
+const CAMPANA_REGALOS = [
+  { desde: 300, sku: "CHOCOLATE-TAZA" },
+  { desde: 500, sku: "REGALO-PANETON" },
+];
+const CAMPANA_SKUS = new Set(CAMPANA_REGALOS.map(t => t.sku));
+function ajustarRegalosCampana() {
+  const esCampana = i => i.type === 'regalo' && CAMPANA_SKUS.has(i.sku);
+  const compra = state.cart.reduce((s, i) => s + (i.type === 'regalo' ? 0 : i.precio * cantidadDe(i)), 0);
+  const tocan = new Set(CAMPANA_REGALOS.filter(t => compra >= t.desde).map(t => t.sku));
+  let cambio = false;
+  for (let k = state.cart.length - 1; k >= 0; k--) {
+    if (esCampana(state.cart[k]) && !tocan.has(state.cart[k].sku)) { state.cart.splice(k, 1); cambio = true; }
+  }
+  tocan.forEach(sku => {
+    if (state.cart.some(i => esCampana(i) && i.sku === sku)) return;
+    const r = (window.regalosData || []).find(p => p.sku === sku);
+    if (!r || Number(r.stock) <= 0) return;
+    state.cart.push({ cartId: ++state.cartSeq, sku, nombre: r.nombre || sku, precio: 0, originalPrice: 0, cantidad: 1, type: 'regalo' });
+    cambio = true;
+  });
+  return cambio;
+}
+
 // ---------- CONTADOR DEL CARRITO ----------
 function actualizarContador() {
+  ajustarRegalosCampana();
   const contador = el("contadorCarrito");
   if (!contador) return;
   const total = state.cart.reduce((sum, i) => sum + cantidadDe(i), 0);
@@ -407,6 +434,7 @@ state.cart.forEach(item => {
       state.finalTotal = nuevoSubtotal;
       if (el("inputPrecioFinal")) el("inputPrecioFinal").value = nuevoSubtotal;
       pintarTotalesResumen(nuevoSubtotal, nuevoSubtotal);
+      if (ajustarRegalosCampana()) { actualizarContador(); renderResumen(); }
     });
 
     input.addEventListener('input', function() {
@@ -449,6 +477,7 @@ state.cart.forEach(item => {
       state.finalTotal = nuevoSubtotal;
       if (el("inputPrecioFinal")) el("inputPrecioFinal").value = nuevoSubtotal;
       pintarTotalesResumen(nuevoSubtotal, nuevoSubtotal);
+      if (ajustarRegalosCampana()) renderResumen();
       actualizarContador();
     });
   });
