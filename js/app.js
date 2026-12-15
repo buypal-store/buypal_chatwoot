@@ -906,7 +906,9 @@ async function enviarPedidoRevisado() {
     adelanto: el("campoAdelanto")?.value || "",
     conversation_id: new URLSearchParams(window.location.search).get('conversation_id') || "",
     sesion: window.SesionERP ? SesionERP.token() : "",   // 31/10/2026: usuario del ERP (js/sesion.js)
-    fecha: document.getElementById('campoFecha')?.value || ""
+    fecha: document.getElementById('campoFecha')?.value || "",
+    // 15/12/2026: si el pedido se cargó con "Cargar pedido de Argos" (js/borrador.js), va la marca del borrador
+    desde_borrador: window.BorradorPeldano ? window.BorradorPeldano.cargado() : ""
   };
 
   // 24/10/2026: el pedido va al ERP (api/tomadorPedidoDB), ya no a n8n. Guarda en Supabase con el "Pago" elegido y deja
