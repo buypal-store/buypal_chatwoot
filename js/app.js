@@ -213,11 +213,11 @@ function pintarTotalesResumen(subtotalActual, totalProductos) {
 }
 
 // Navidad Security (Wendy 14/12/2026): regalos automáticos por monto de compra (sin envío), hasta agotar stock del Sheet.
-// Las escalas se suman: desde S/ 300 chocolate de taza; desde S/ 500 además panetón pequeño (+ sorteo de canasta
+// 18/12: chocolate y panetón AGOTADOS (lo que queda es de pedidos ya tomados): ya no se suman. Queda el sorteo de canasta
 // navideña 22-23/12, que se le dice al cliente). La memoria de regalo de cada cámara sigue igual. Se ponen y se quitan solos.
 const CAMPANA_REGALOS = [
-  { desde: 300, sku: "CHOCOLATE-TAZA" },
-  { desde: 500, sku: "REGALO-PANETON" },
+  { desde: Infinity, sku: "CHOCOLATE-TAZA" }, // agotado 18/12 (antes desde S/ 300)
+  { desde: Infinity, sku: "REGALO-PANETON" }, // agotado 18/12 (antes desde S/ 500)
 ];
 const CAMPANA_SKUS = new Set(CAMPANA_REGALOS.map(t => t.sku));
 function ajustarRegalosCampana() {
